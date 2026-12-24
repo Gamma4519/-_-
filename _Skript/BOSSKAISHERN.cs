@@ -99,6 +99,14 @@ public class BossKaishern : MonoBehaviour
         }
     }
 
+    // Initializes boss combat values from the enemy database.
+    public void ApplyDatabaseStats(int databaseMaxHealth, float databaseMoveSpeed)
+    {
+        maxHealth = databaseMaxHealth;
+        currentHealth = maxHealth;
+        moveSpeed = databaseMoveSpeed;
+    }
+
     void Update()
     {
         if (player == null || isAttacking || isDead || isMovementLocked) return;
