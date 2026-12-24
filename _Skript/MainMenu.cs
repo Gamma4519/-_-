@@ -39,9 +39,24 @@ public class MainMenu : MonoBehaviour
     {
         if (profileMenuUI != null)
             profileMenuUI.Show();
+        else
+            Debug.LogError("[Auth] Не назначен ProfileMenuUI в MainMenu.");
     }
 
+    // Start is gated by authentication: the user must register a name or
+    // explicitly select an existing profile before entering the level.
     void StartGame()
+    {
+        if (profileMenuUI == null)
+        {
+            Debug.LogError("[Auth] Невозможно начать игру: ProfileMenuUI не назначен.");
+            return;
+        }
+
+        profileMenuUI.ShowForLogin(StartAfterAuthentication);
+    }
+
+    void StartAfterAuthentication()
     {
         StartCoroutine(LoadScene("Level1_Metro"));
     }
@@ -65,6 +80,7 @@ public class MainMenu : MonoBehaviour
                 yield return null;
             }
         }
+
         yield return new WaitForSeconds(0.5f);
         SceneManager.LoadScene(sceneName);
     }
