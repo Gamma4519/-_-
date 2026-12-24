@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: ed29cc7cf2d0b9d439cbe4d750bce849
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - phase1Sprite: {fileID: 9001524907222501855, guid: 5ef064ede1ee86d439094d295898d509, type: 3}
+  - phase2Sprite: {fileID: 5301852491230597750, guid: f683bdff70be6ee4fb54ab33534b006a, type: 3}
+  - phase3Sprite: {fileID: -7065218872877394201, guid: 4b3a22b67cf266e42a7c2b1c92dac26e, type: 3}
+  - summonEnemyPrefab: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
