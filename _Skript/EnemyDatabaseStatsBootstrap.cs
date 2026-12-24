@@ -180,8 +180,7 @@ public sealed class EnemyDatabaseStatsBootstrap : MonoBehaviour
         {
             if (!TryGet("kaishern", boss.GetInstanceID(), out var row)) continue;
 
-            boss.maxHealth = row.BaseHp;
-            boss.moveSpeed = row.Speed;
+            boss.ApplyDatabaseStats(row.BaseHp, row.Speed);
 
             if (bossPhases != null)
             {
