@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SQLite;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ using UnityEngine;
 public sealed class EnemyDatabaseStatsBootstrap : MonoBehaviour
 {
     [Table("enemies")]
-    private class EnemyRow
+    public class EnemyRow
     {
         [Column("code")] public string Code { get; set; }
         [Column("base_hp")] public int BaseHp { get; set; }
@@ -19,7 +20,7 @@ public sealed class EnemyDatabaseStatsBootstrap : MonoBehaviour
     }
 
     [Table("boss_phases")]
-    private class BossPhaseRow
+    public class BossPhaseRow
     {
         [Column("phase_id")] public int PhaseId { get; set; }
         [Column("phase_number")] public int PhaseNumber { get; set; }
@@ -27,7 +28,7 @@ public sealed class EnemyDatabaseStatsBootstrap : MonoBehaviour
     }
 
     [Table("enemy_attacks")]
-    private class BossAttackRow
+    public class BossAttackRow
     {
         [Column("phase_id")] public int PhaseId { get; set; }
         [Column("name")] public string Name { get; set; }
@@ -202,16 +203,6 @@ public sealed class EnemyDatabaseStatsBootstrap : MonoBehaviour
 
         foreach (var attack in bossAttacks)
         {
-            var phaseNumber = 0;
-            foreach (var phase in bossPhases.Values)
-            {
-                if (phase.PhaseId == attack.PhaseId)
-                {
-                    phaseNumber = phase.PhaseNumber;
-                    break;
-                }
-            }
-
             // Match the database attack names; preserve all other boss behavior.
             switch (attack.Name)
             {
