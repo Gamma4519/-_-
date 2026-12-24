@@ -1,0 +1,36 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="IDEF0 A0">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Block -->
+        <mxCell id="2" value="A0&#xa;Разработка игрового приложения" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="200" width="200" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Inputs -->
+        <mxCell id="3" value="Идея игры" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;" edge="1" parent="1" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Outputs -->
+        <mxCell id="4" value="Готовая игра" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Control -->
+        <mxCell id="5" value="Техническое задание" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Mechanism -->
+        <mxCell id="6" value="Unity, C#" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
