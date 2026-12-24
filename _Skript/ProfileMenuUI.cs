@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ public class ProfileMenuUI : MonoBehaviour
     public Button closeButton;
 
     private List<PlayerProfileRow> cachedProfiles = new List<PlayerProfileRow>();
+    private Action authenticatedCallback;
 
     void Start()
     {
@@ -27,13 +29,25 @@ public class ProfileMenuUI : MonoBehaviour
 
     public void Show()
     {
+        authenticatedCallback = null;
         RefreshProfilesList();
         if (panel != null) panel.SetActive(true);
+    }
+
+    // Used by MainMenu: the game starts only after successful login/registration.
+    public void ShowForLogin(Action onAuthenticated)
+    {
+        authenticatedCallback = onAuthenticated;
+        RefreshProfilesList();
+        if (panel != null) panel.SetActive(true);
+        if (statusText != null)
+            statusText.text = "Введите имя нового игрока или выберите существующий профиль.";
     }
 
     public void Hide()
     {
         if (panel != null) panel.SetActive(false);
+        authenticatedCallback = null;
     }
 
     public void RefreshProfilesList()
@@ -48,13 +62,13 @@ public class ProfileMenuUI : MonoBehaviour
         for (int i = 0; i < cachedProfiles.Count; i++)
         {
             var p = cachedProfiles[i];
-            options.Add($"{p.player_name} (💎 {p.besc_balance})");
+            options.Add($"{p.player_name} (БЕСК: {p.besc_balance})");
             if (p.profile_id == GameDbSync.ActiveProfileId)
                 activeIndex = i;
         }
 
         if (options.Count == 0)
-            options.Add("Нет профилей");
+            options.Add("Пока нет сохранённых профилей");
 
         profilesDropdown.AddOptions(options);
         profilesDropdown.value = Mathf.Clamp(activeIndex, 0, options.Count - 1);
@@ -62,34 +76,55 @@ public class ProfileMenuUI : MonoBehaviour
 
     private void OnRegisterOrSelect()
     {
-        string inputName = nameInput != null ? nameInput.text : "";
+        string inputName = nameInput != null ? nameInput.text : string.Empty;
         if (!GameDbSync.RegisterOrSelectProfile(inputName, out var profile, out string error))
         {
             if (statusText != null) statusText.text = error;
             return;
         }
 
-        ApplyProfileToManagers(profile.profile_id);
-        if (statusText != null) statusText.text = $"Активный игрок: {profile.player_name}";
-        RefreshProfilesList();
+        CompleteAuthentication(profile);
     }
 
     private void OnSelectFromDropdown()
     {
-        if (profilesDropdown == null || cachedProfiles.Count == 0) return;
+        if (profilesDropdown == null || cachedProfiles.Count == 0)
+        {
+            if (statusText != null) statusText.text = "Сначала создайте профиль или выберите существующий.";
+            return;
+        }
+
         int idx = Mathf.Clamp(profilesDropdown.value, 0, cachedProfiles.Count - 1);
         var profile = cachedProfiles[idx];
 
         GameDbSync.ActiveProfileId = profile.profile_id;
-        ApplyProfileToManagers(profile.profile_id);
+        CompleteAuthentication(profile);
+    }
 
-        if (statusText != null) statusText.text = $"Выбран: {profile.player_name}";
+    private void CompleteAuthentication(PlayerProfileRow profile)
+    {
+        ApplyProfileToManagers(profile.profile_id);
+        RefreshProfilesList();
+
+        if (statusText != null)
+            statusText.text = $"Вход выполнен: {profile.player_name}";
+
+        Action callback = authenticatedCallback;
+        authenticatedCallback = null;
+
+        if (callback != null)
+        {
+            if (panel != null) panel.SetActive(false);
+            callback.Invoke();
+        }
     }
 
     private void ApplyProfileToManagers(int profileId)
     {
-        if (UpgradeManager.Instance != null && GameDbSync.TryLoadPlayerState(profileId, out var state))
+        if (UpgradeManager.Instance != null &&
+            GameDbSync.TryLoadPlayerState(profileId, out var state))
         {
+            // Restore the selected profile's existing currency and upgrades.
             UpgradeManager.Instance.besc = state.Besc;
             UpgradeManager.Instance.healthLevel = state.HealthLevel;
             UpgradeManager.Instance.damageLevel = state.DamageLevel;
